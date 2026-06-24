@@ -1,0 +1,27 @@
+{
+  "puzzles": [
+    {
+      "title": "Slide Puzzle",
+      "tag": "Slide",
+      "blurb": "Scramble the tiles, then slide them back to reveal the Aspen 10.",
+      "kind": "iframe",
+      "src": "puzzles/slide-puzzle.html",
+      "frameHeight": 700
+    },
+    {
+      "title": "Find the Aspen 10",
+      "tag": "Search",
+      "blurb": "It's hidden somewhere in the crowd at the dam. Zoom in and track it down.",
+      "kind": "image",
+      "src": "puzzles/find-the-aspen.webp"
+    },
+    {
+      "title": "Crossword",
+      "tag": "Crossword",
+      "blurb": "A quick crossword to test what you know. Fill every square to finish.",
+      "kind": "iframe",
+      "src": "https://crosswordlabs.com/embed/aspen-20-2",
+      "frameHeight": 560
+    }
+  ]
+}

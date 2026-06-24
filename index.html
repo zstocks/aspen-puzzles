@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light">
+<title>Aspen 10 — Puzzle Grove</title>
+<meta name="description" content="A handful of playable puzzles for the Aspen 10: a slide puzzle, a find-the-Aspen search, and a crossword.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23d8902a' d='M12 2C7 5 3.5 9.6 4 14.6 4.4 18.7 7.8 22 12 22s7.6-3.3 8-7.4C20.5 9.6 17 5 12 2Z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bark:#f7f4ec;
+    --bark-deep:#eee7d8;
+    --ink:#272019;
+    --ink-soft:#6f665a;
+    --gold:#d8902a;
+    --gold-deep:#b1701a;
+    --gold-soft:#f6e7c8;
+    --forest:#2f5d4f;
+    --line:#e7e0d1;
+    --shadow:0 1px 2px rgba(40,30,20,.05), 0 10px 28px rgba(40,30,20,.07);
+    --display:"Fraunces", Georgia, "Times New Roman", serif;
+    --body:"Hanken Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  html{ -webkit-text-size-adjust:100%; }
+  body{
+    font-family:var(--body);
+    color:var(--ink);
+    background:var(--bark);
+    background-image:radial-gradient(120% 80% at 50% -10%, #fbf8f1 0%, var(--bark) 55%);
+    line-height:1.5;
+    min-height:100dvh;
+  }
+  .wrap{ max-width:1080px; margin:0 auto; padding:0 24px; }
+
+  /* ---- Hero ---- */
+  .hero{ padding:60px 0 34px; }
+  .leaves{ display:inline-flex; gap:1px; color:var(--gold); margin-bottom:18px; }
+  .leaf{ width:38px; height:38px; transform-origin:50% 92%; animation:sway 4.4s ease-in-out infinite; }
+  .leaf:nth-child(2){ color:var(--forest); animation-duration:5.4s; animation-delay:-1.3s; }
+  .leaf:nth-child(3){ animation-duration:4.8s; animation-delay:-2.6s; }
+  .leaf svg{ width:100%; height:100%; display:block; }
+  @keyframes sway{ 0%,100%{ transform:rotate(-7deg); } 50%{ transform:rotate(7deg); } }
+
+  .hero__eyebrow{
+    font-size:.78rem; font-weight:700; letter-spacing:.18em;
+    text-transform:uppercase; color:var(--gold-deep);
+  }
+  .hero__title{
+    font-family:var(--display); font-weight:600;
+    font-size:clamp(2.3rem, 6vw, 3.6rem); line-height:1.02;
+    letter-spacing:-.015em; margin-top:10px; max-width:18ch;
+  }
+  .hero__title em{ font-style:italic; color:var(--gold-deep); }
+  .hero__sub{
+    margin-top:18px; font-size:1.08rem; color:var(--ink-soft);
+    max-width:50ch;
+  }
+
+  /* ---- Grid ---- */
+  .grid{
+    display:grid; gap:22px;
+    grid-template-columns:repeat(auto-fill, minmax(270px, 1fr));
+    padding:18px 0 10px;
+  }
+
+  /* ---- Card ---- */
+  .card{
+    --accent:var(--gold); --accent-soft:var(--gold-soft);
+    display:flex; flex-direction:column; text-align:left;
+    font:inherit; color:inherit; cursor:pointer; padding:0;
+    background:#fffdf8; border:1px solid var(--line); border-radius:16px;
+    overflow:hidden; box-shadow:var(--shadow);
+    transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+  }
+  .card:hover{
+    transform:translateY(-4px);
+    box-shadow:0 6px 14px rgba(40,30,20,.09), 0 20px 44px rgba(40,30,20,.12);
+    border-color:var(--accent);
+  }
+  .card:focus-visible{ outline:3px solid var(--accent); outline-offset:3px; }
+  .card__art{
+    position:relative; display:flex; align-items:center; justify-content:center;
+    aspect-ratio:16/10;
+    background:linear-gradient(150deg, var(--accent-soft), #fffdf8 78%);
+  }
+  .card__art--img{ background-size:cover; background-position:center; }
+  .card__leaf{ color:var(--accent); opacity:.5; width:46%; transition:transform .4s ease; }
+  .card:hover .card__leaf{ transform:rotate(-6deg) scale(1.04); }
+  .card__leaf svg{ width:100%; height:auto; display:block; }
+  .card__tag{
+    position:absolute; top:12px; left:12px;
+    font-size:.7rem; font-weight:700; letter-spacing:.05em; text-transform:uppercase;
+    color:#fff; background:var(--accent); padding:5px 11px; border-radius:999px;
+  }
+  .card__body{ padding:18px 18px 20px; display:flex; flex-direction:column; gap:7px; }
+  .card__title{ font-family:var(--display); font-weight:600; font-size:1.35rem; line-height:1.1; }
+  .card__blurb{ font-size:.95rem; color:var(--ink-soft); }
+  .card__cta{ margin-top:8px; font-weight:600; font-size:.92rem; color:var(--accent); }
+  .card__arrow{ display:inline-block; transition:transform .2s ease; }
+  .card:hover .card__arrow{ transform:translateX(4px); }
+
+  /* ---- Empty / error state ---- */
+  .state{
+    grid-column:1 / -1; text-align:center; padding:64px 22px; color:var(--ink-soft);
+    border:1px dashed var(--line); border-radius:16px; background:#fffdf8;
+  }
+  .state strong{ display:block; font-family:var(--display); color:var(--ink); font-size:1.3rem; margin-bottom:8px; }
+  .state code{ background:var(--bark-deep); padding:2px 7px; border-radius:6px; font-size:.92em; }
+
+  /* ---- Footer ---- */
+  .site-foot{ padding:34px 0 54px; color:var(--ink-soft); font-size:.86rem; }
+
+  /* ---- Overlay ---- */
+  .overlay{
+    position:fixed; inset:0; z-index:50;
+    display:flex; align-items:center; justify-content:center; padding:18px;
+  }
+  .overlay[hidden]{ display:none; }
+  .overlay__backdrop{ position:absolute; inset:0; background:rgba(34,26,18,.55); animation:fade .2s ease; }
+  .overlay__dialog{
+    position:relative; z-index:1; width:min(640px, 100%);
+    max-height:calc(100dvh - 36px);
+    display:flex; flex-direction:column; overflow:hidden;
+    background:var(--bark); border-radius:18px;
+    box-shadow:0 24px 70px rgba(20,14,8,.42); animation:rise .22s ease;
+  }
+  .overlay__dialog--wide{ width:min(980px, 100%); height:calc(100dvh - 36px); }
+  @keyframes fade{ from{opacity:0} to{opacity:1} }
+  @keyframes rise{ from{opacity:0; transform:translateY(10px)} to{opacity:1; transform:none} }
+
+  .overlay__bar{
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+    padding:13px 16px; border-bottom:1px solid var(--line); flex-shrink:0;
+  }
+  .overlay__title{ font-family:var(--display); font-weight:600; font-size:1.15rem; }
+  .overlay__close{
+    font:inherit; font-size:1.05rem; line-height:1; width:38px; height:38px;
+    border-radius:10px; border:1px solid var(--line); background:transparent;
+    color:var(--ink); cursor:pointer; transition:background .15s ease; flex-shrink:0;
+  }
+  .overlay__close:hover{ background:var(--bark-deep); }
+  .overlay__content{ flex:1; min-height:0; overflow:auto; display:flex; flex-direction:column; }
+
+  /* iframe puzzles */
+  .frame-wrap{ padding:18px; display:flex; justify-content:center; }
+  .frame{ width:100%; max-width:520px; border:0; border-radius:12px; background:#fff; box-shadow:0 1px 0 var(--line); }
+
+  /* image viewer */
+  .viewer{
+    position:relative; flex:1; min-height:55vh; overflow:hidden;
+    touch-action:none; cursor:grab; background:var(--bark-deep);
+  }
+  .viewer.is-grabbing{ cursor:grabbing; }
+  .viewer__img{
+    position:absolute; top:0; left:0; transform-origin:0 0; will-change:transform;
+    user-select:none; -webkit-user-drag:none;
+  }
+  .viewer__hint{
+    position:absolute; left:50%; bottom:16px; transform:translateX(-50%);
+    background:rgba(34,26,18,.78); color:#fff; font-size:.8rem; font-weight:500;
+    padding:6px 13px; border-radius:999px; pointer-events:none; transition:opacity .45s ease;
+  }
+  .viewer__controls{ position:absolute; right:14px; bottom:14px; display:flex; gap:6px; }
+  .viewer__controls button{
+    font:inherit; font-weight:600; min-width:40px; height:40px; padding:0 13px;
+    border-radius:11px; border:1px solid var(--line); background:rgba(255,255,255,.94);
+    color:var(--ink); cursor:pointer;
+  }
+  .viewer__controls button:hover{ background:#fff; }
+
+  :focus-visible{ outline:3px solid var(--gold); outline-offset:2px; }
+
+  @media (prefers-reduced-motion: reduce){
+    .leaf{ animation:none; }
+    .card, .card__leaf, .card__arrow{ transition:none; }
+    .overlay__backdrop, .overlay__dialog{ animation:none; }
+  }
+  @media (max-width:520px){
+    .hero{ padding:42px 0 26px; }
+    .overlay{ padding:0; }
+    .overlay__dialog, .overlay__dialog--wide{ width:100%; max-height:100dvh; height:100dvh; border-radius:0; }
+  }
+</style>
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <div class="leaves" aria-hidden="true">
+        <span class="leaf"><svg viewBox="0 0 24 24"><path d="M12 2C7 5 3.5 9.6 4 14.6 4.4 18.7 7.8 22 12 22s7.6-3.3 8-7.4C20.5 9.6 17 5 12 2Z" fill="currentColor"/><path d="M12 4.5V21" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="1.1" stroke-linecap="round"/></svg></span>
+        <span class="leaf"><svg viewBox="0 0 24 24"><path d="M12 2C7 5 3.5 9.6 4 14.6 4.4 18.7 7.8 22 12 22s7.6-3.3 8-7.4C20.5 9.6 17 5 12 2Z" fill="currentColor"/><path d="M12 4.5V21" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="1.1" stroke-linecap="round"/></svg></span>
+        <span class="leaf"><svg viewBox="0 0 24 24"><path d="M12 2C7 5 3.5 9.6 4 14.6 4.4 18.7 7.8 22 12 22s7.6-3.3 8-7.4C20.5 9.6 17 5 12 2Z" fill="currentColor"/><path d="M12 4.5V21" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="1.1" stroke-linecap="round"/></svg></span>
+      </div>
+      <p class="hero__eyebrow">Aspen 10</p>
+      <h1 class="hero__title">The Aspen <em>Puzzle Grove</em></h1>
+      <p class="hero__sub">A handful of puzzles to play your way to the Aspen 10 — slide the tiles, find what's hidden, fill in the squares. More keep sprouting.</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="grid" id="grid" aria-live="polite"></div>
+  </main>
+
+  <footer class="wrap site-foot">
+    Made for the Aspen 10 · best played with a warm drink.
+  </footer>
+
+  <div class="overlay" id="overlay" hidden>
+    <div class="overlay__backdrop" data-close></div>
+    <div class="overlay__dialog" id="dialog" role="dialog" aria-modal="true" aria-labelledby="overlayTitle">
+      <div class="overlay__bar">
+        <span class="overlay__title" id="overlayTitle"></span>
+        <button class="overlay__close" id="overlayClose" data-close aria-label="Close puzzle">✕</button>
+      </div>
+      <div class="overlay__content" id="overlayContent"></div>
+    </div>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  // Accent colors cycle across cards, so new puzzles get a color automatically.
+  var ACCENTS = [
+    { a:"#d8902a", s:"#f6e7c8" }, // aspen gold
+    { a:"#2f5d4f", s:"#d3e2db" }, // conifer green
+    { a:"#3f7a93", s:"#d3e4ea" }, // lake blue
+    { a:"#b35539", s:"#f0d6cb" }  // maple clay
+  ];
+
+  var LEAF = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C7 5 3.5 9.6 4 14.6 4.4 18.7 7.8 22 12 22s7.6-3.3 8-7.4C20.5 9.6 17 5 12 2Z" fill="currentColor"/><path d="M12 4.5V21" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="1.1" stroke-linecap="round"/></svg>';
+
+  var grid = document.getElementById("grid");
+  var overlay = document.getElementById("overlay");
+  var dialog = document.getElementById("dialog");
+  var content = document.getElementById("overlayContent");
+  var titleEl = document.getElementById("overlayTitle");
+  var closeBtn = document.getElementById("overlayClose");
+  var lastFocus = null;
+  var currentZoom = null;
+
+  function esc(s){
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+      return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c];
+    });
+  }
+
+  function showState(strong, html){
+    grid.innerHTML = '<div class="state"><strong>' + esc(strong) + '</strong>' + html + '</div>';
+  }
+
+  function makeCard(p, i){
+    var ac = ACCENTS[i % ACCENTS.length];
+    var btn = document.createElement("button");
+    btn.className = "card";
+    btn.type = "button";
+    btn.style.setProperty("--accent", ac.a);
+    btn.style.setProperty("--accent-soft", ac.s);
+
+    var art = p.thumb
+      ? '<span class="card__art card__art--img" style="background-image:url(\'' + esc(p.thumb) + '\')">'
+          + (p.tag ? '<span class="card__tag">' + esc(p.tag) + '</span>' : '') + '</span>'
+      : '<span class="card__art"><span class="card__leaf">' + LEAF + '</span>'
+          + (p.tag ? '<span class="card__tag">' + esc(p.tag) + '</span>' : '') + '</span>';
+
+    btn.innerHTML = art
+      + '<span class="card__body">'
+      +   '<span class="card__title">' + esc(p.title) + '</span>'
+      +   '<span class="card__blurb">' + esc(p.blurb) + '</span>'
+      +   '<span class="card__cta">Play <span class="card__arrow">&rarr;</span></span>'
+      + '</span>';
+
+    btn.addEventListener("click", function(){ openPuzzle(p); });
+    return btn;
+  }
+
+  function openPuzzle(p){
+    titleEl.textContent = p.title || "Puzzle";
+
+    if (p.kind === "image"){
+      dialog.classList.add("overlay__dialog--wide");
+      content.innerHTML =
+        '<div class="viewer" id="viewer">'
+      +   '<img class="viewer__img" id="vimg" alt="' + esc(p.title) + '" src="' + esc(p.src) + '" draggable="false">'
+      +   '<div class="viewer__hint" id="vhint">Drag to move &middot; scroll or pinch to zoom</div>'
+      +   '<div class="viewer__controls">'
+      +     '<button type="button" data-z="out" aria-label="Zoom out">&minus;</button>'
+      +     '<button type="button" data-z="reset">Reset</button>'
+      +     '<button type="button" data-z="in" aria-label="Zoom in">+</button>'
+      +   '</div>'
+      + '</div>';
+
+      var viewer = content.querySelector("#viewer");
+      var vimg = content.querySelector("#vimg");
+      currentZoom = initZoom(viewer, vimg);
+      content.querySelector('[data-z="in"]').onclick = currentZoom.zoomIn;
+      content.querySelector('[data-z="out"]').onclick = currentZoom.zoomOut;
+      content.querySelector('[data-z="reset"]').onclick = currentZoom.reset;
+
+      var hint = content.querySelector("#vhint");
+      var hideHint = function(){ hint.style.opacity = "0"; };
+      viewer.addEventListener("pointerdown", hideHint, { once:true });
+      viewer.addEventListener("wheel", hideHint, { once:true });
+    } else {
+      dialog.classList.remove("overlay__dialog--wide");
+      var h = parseInt(p.frameHeight, 10) || 640;
+      content.innerHTML =
+        '<div class="frame-wrap">'
+      +   '<iframe class="frame" src="' + esc(p.src) + '" style="height:' + h + 'px" '
+      +     'title="' + esc(p.title) + '" loading="lazy"></iframe>'
+      + '</div>';
+    }
+
+    lastFocus = document.activeElement;
+    overlay.hidden = false;
+    document.body.style.overflow = "hidden";
+    closeBtn.focus();
+  }
+
+  function closeOverlay(){
+    if (overlay.hidden) return;
+    if (currentZoom){ currentZoom.teardown(); currentZoom = null; }
+    overlay.hidden = true;
+    content.innerHTML = "";
+    document.body.style.overflow = "";
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+
+  overlay.addEventListener("click", function(e){
+    if (e.target.hasAttribute("data-close")) closeOverlay();
+  });
+  document.addEventListener("keydown", function(e){
+    if (e.key === "Escape") closeOverlay();
+  });
+  // Keep focus inside the dialog while it's open.
+  dialog.addEventListener("keydown", function(e){
+    if (e.key !== "Tab") return;
+    var f = dialog.querySelectorAll('button, a[href], iframe, [tabindex]:not([tabindex="-1"])');
+    if (!f.length) return;
+    var first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
+  });
+
+  // ---- Drag + pinch + wheel zoom for the search image ----
+  function initZoom(viewer, img){
+    var scale = 1, tx = 0, ty = 0, minScale = 1, maxScale = 8;
+    var pointers = new Map();
+    var pinchDist = 0, pinchScale = 1;
+
+    function W(){ return viewer.clientWidth; }
+    function H(){ return viewer.clientHeight; }
+    function apply(){ img.style.transform = "translate(" + tx + "px," + ty + "px) scale(" + scale + ")"; }
+
+    function clamp(){
+      var iw = img.naturalWidth * scale, ih = img.naturalHeight * scale;
+      tx = iw <= W() ? (W() - iw) / 2 : Math.min(0, Math.max(W() - iw, tx));
+      ty = ih <= H() ? (H() - ih) / 2 : Math.min(0, Math.max(H() - ih, ty));
+    }
+
+    function fit(){
+      var iw = img.naturalWidth, ih = img.naturalHeight;
+      if (!iw || !ih) return;
+      var s = Math.min(W() / iw, H() / ih);
+      minScale = s; maxScale = s * 8; scale = s;
+      tx = (W() - iw * s) / 2; ty = (H() - ih * s) / 2;
+      clamp(); apply();
+    }
+
+    function zoomTo(ns, cx, cy){
+      ns = Math.max(minScale, Math.min(maxScale, ns));
+      var ix = (cx - tx) / scale, iy = (cy - ty) / scale;
+      scale = ns; tx = cx - ix * scale; ty = cy - iy * scale;
+      clamp(); apply();
+    }
+
+    function local(clientX, clientY){
+      var r = viewer.getBoundingClientRect();
+      return { x: clientX - r.left, y: clientY - r.top };
+    }
+    function pdist(a, b){ return Math.hypot(a.x - b.x, a.y - b.y); }
+
+    function onWheel(e){
+      e.preventDefault();
+      var pt = local(e.clientX, e.clientY);
+      zoomTo(scale * (e.deltaY < 0 ? 1.15 : 1 / 1.15), pt.x, pt.y);
+    }
+    function onDown(e){
+      viewer.setPointerCapture(e.pointerId);
+      pointers.set(e.pointerId, { x:e.clientX, y:e.clientY });
+      if (pointers.size === 2){
+        var p = Array.from(pointers.values());
+        pinchDist = pdist(p[0], p[1]); pinchScale = scale;
+      }
+      viewer.classList.add("is-grabbing");
+    }
+    function onMove(e){
+      if (!pointers.has(e.pointerId)) return;
+      var prev = pointers.get(e.pointerId);
+      pointers.set(e.pointerId, { x:e.clientX, y:e.clientY });
+      if (pointers.size === 2 && pinchDist > 0){
+        var p = Array.from(pointers.values());
+        var d = pdist(p[0], p[1]);
+        var mid = local((p[0].x + p[1].x) / 2, (p[0].y + p[1].y) / 2);
+        zoomTo(pinchScale * (d / pinchDist), mid.x, mid.y);
+      } else if (pointers.size === 1){
+        tx += e.clientX - prev.x; ty += e.clientY - prev.y;
+        clamp(); apply();
+      }
+    }
+    function onUp(e){
+      pointers.delete(e.pointerId);
+      if (pointers.size < 2) pinchDist = 0;
+      if (pointers.size === 0) viewer.classList.remove("is-grabbing");
+    }
+    function onResize(){ clamp(); apply(); }
+
+    viewer.addEventListener("wheel", onWheel, { passive:false });
+    viewer.addEventListener("pointerdown", onDown);
+    viewer.addEventListener("pointermove", onMove);
+    viewer.addEventListener("pointerup", onUp);
+    viewer.addEventListener("pointercancel", onUp);
+    window.addEventListener("resize", onResize);
+
+    if (img.complete && img.naturalWidth) fit();
+    else img.addEventListener("load", fit, { once:true });
+
+    function step(dir){ zoomTo(scale * (dir > 0 ? 1.4 : 1 / 1.4), W() / 2, H() / 2); }
+
+    return {
+      zoomIn: function(){ step(1); },
+      zoomOut: function(){ step(-1); },
+      reset: fit,
+      teardown: function(){ window.removeEventListener("resize", onResize); }
+    };
+  }
+
+  // ---- Load the manifest and build the grid ----
+  fetch("puzzles.json", { cache:"no-cache" })
+    .then(function(r){ if (!r.ok) throw new Error("http " + r.status); return r.json(); })
+    .then(function(data){
+      var list = (data && data.puzzles) || [];
+      if (!list.length){
+        showState("No puzzles yet", "Add your first one in <code>puzzles.json</code> and refresh.");
+        return;
+      }
+      grid.innerHTML = "";
+      list.forEach(function(p, i){ grid.appendChild(makeCard(p, i)); });
+    })
+    .catch(function(){
+      showState(
+        "Couldn't load the puzzles",
+        "This page needs to be served over the web (or a local server) rather than opened straight from a file. On the live site it loads automatically."
+      );
+    });
+})();
+</script>
+</body>
+</html>
